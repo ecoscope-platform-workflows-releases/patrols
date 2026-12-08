@@ -334,6 +334,8 @@ workflow:
             - '#E76826'
           input_column_name: ${{ workflow.set_patrol_traj_color_column.return }}
           output_column_name: patrol_traj_colormap
+          no_data_color: null
+          no_data_value: null
   - title: Patrol Event Location Filter
     type: task-group
     description: Filter events based on their location.
@@ -377,6 +379,8 @@ workflow:
           input_column_name: event_type
           colormap: tab20b
           output_column_name: event_type_colormap
+          no_data_color: null
+          no_data_value: null
   # The two list columns (patrol_member_names, patrol_asset_names) are never
   # cast: explode_for_groupers needs real lists.
   - name: Cast Patrol Trajectory Columns
@@ -388,6 +392,7 @@ workflow:
         - patrol_serial_number
         - patrol_type
         - patrol_team_name
+      skip_missing: false
   - name: Cast Patrol Events Columns
     id: pe_cols_to_string
     task: convert_column_values_to_string
@@ -397,6 +402,7 @@ workflow:
         - patrol_serial_number
         - patrol_type
         - patrol_team_name
+      skip_missing: false
   # Member / Asset groupers: one row per list element (full credit per member
   # or asset); no-op for other groupers. Runs after the index passes,
   # immediately before split_groups.
@@ -556,6 +562,7 @@ workflow:
             cancelled: Cancelled
           missing_values: remove
           replacement: null
+          output_column_name: null
         mapvalues:
           argnames: df
           argvalues: ${{ workflow.patrol_traj_rename_columns.return }}
@@ -857,6 +864,7 @@ workflow:
             xaxis:
               title: "Time"
           widget_id: ${{ workflow.set_bar_chart_title.return }}
+          output_type: "html"
         mapvalues:
           argnames: dataframe
           argvalues: ${{ workflow.split_pe_groups.return }}
@@ -902,6 +910,7 @@ workflow:
           color_column: event_type_colormap
           layout_style: null
           widget_id: ${{ workflow.set_pie_chart_title.return }}
+          output_type: "html"
         mapvalues:
           argnames: dataframe
           argvalues: ${{ workflow.split_pe_groups.return }}
@@ -991,6 +1000,7 @@ workflow:
         partial:
           columns:
             - percentile
+          skip_missing: false
         mapvalues:
           argnames: df
           argvalues: ${{ workflow.sort_percentile_values.return }}
@@ -1001,6 +1011,8 @@ workflow:
           input_column_name: percentile
           colormap: RdYlGn
           output_column_name: percentile_colormap
+          no_data_color: null
+          no_data_value: null
         mapvalues:
           argnames: df
           argvalues: ${{ workflow.percentile_col_to_string.return }}

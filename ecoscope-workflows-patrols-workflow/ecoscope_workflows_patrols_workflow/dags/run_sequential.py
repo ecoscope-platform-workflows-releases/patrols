@@ -781,6 +781,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             input_column_name=set_patrol_traj_color_column,
             output_column_name="patrol_traj_colormap",
+            no_data_color=None,
+            no_data_value=None,
             **(params.get("traj_colormap") or {}),
         )
         .call()
@@ -903,6 +905,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             input_column_name="event_type",
             colormap="tab20b",
             output_column_name="event_type_colormap",
+            no_data_color=None,
+            no_data_value=None,
             **(params.get("pe_colormap") or {}),
         )
         .call()
@@ -926,6 +930,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .partial(
             df=traj_colormap,
             columns=["patrol_serial_number", "patrol_type", "patrol_team_name"],
+            skip_missing=False,
             **(params.get("patrol_traj_cols_to_string") or {}),
         )
         .call()
@@ -949,6 +954,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .partial(
             df=pe_colormap,
             columns=["patrol_serial_number", "patrol_type", "patrol_team_name"],
+            skip_missing=False,
             **(params.get("pe_cols_to_string") or {}),
         )
         .call()
@@ -1326,6 +1332,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             },
             missing_values="remove",
             replacement=None,
+            output_column_name=None,
             **(params.get("patrol_traj_rename_status") or {}),
         )
         .mapvalues(argnames=["df"], argvalues=patrol_traj_rename_columns)
@@ -1942,6 +1949,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 "xaxis": {"title": "Time"},
             },
             widget_id=set_bar_chart_title,
+            output_type="html",
             **(params.get("patrol_events_bar_chart") or {}),
         )
         .mapvalues(argnames=["dataframe"], argvalues=split_pe_groups)
@@ -2033,6 +2041,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             color_column="event_type_colormap",
             layout_style=None,
             widget_id=set_pie_chart_title,
+            output_type="html",
             **(params.get("patrol_events_pie_chart") or {}),
         )
         .mapvalues(argnames=["dataframe"], argvalues=split_pe_groups)
@@ -2257,7 +2266,9 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .with_tracing()
         .partial(
-            columns=["percentile"], **(params.get("percentile_col_to_string") or {})
+            columns=["percentile"],
+            skip_missing=False,
+            **(params.get("percentile_col_to_string") or {}),
         )
         .mapvalues(argnames=["df"], argvalues=sort_percentile_values)
     )
@@ -2281,6 +2292,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             input_column_name="percentile",
             colormap="RdYlGn",
             output_column_name="percentile_colormap",
+            no_data_color=None,
+            no_data_value=None,
             **(params.get("td_colormap") or {}),
         )
         .mapvalues(argnames=["df"], argvalues=percentile_col_to_string)

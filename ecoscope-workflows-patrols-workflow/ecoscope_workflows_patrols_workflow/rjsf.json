@@ -316,28 +316,6 @@
           "required": [],
           "type": "object",
           "title": ""
-        },
-        "traj_colormap": {
-          "additionalProperties": false,
-          "properties": {
-            "no_data_value": {
-              "default": null,
-              "description": "A value marking rows with no data, e.g. the classification's no-data label. It is left out of the colour ramp and gets the no-data colour.",
-              "ecoscope:advanced": true,
-              "title": "No Data Value",
-              "type": "string"
-            },
-            "no_data_color": {
-              "default": null,
-              "description": "Hex colour for the no-data value, e.g. '#bdbdbd'. Leave empty for transparent.",
-              "ecoscope:advanced": true,
-              "title": "No Data Color",
-              "type": "string"
-            }
-          },
-          "required": [],
-          "type": "object",
-          "title": "Patrol Traj Colormap"
         }
       }
     },
@@ -375,58 +353,8 @@
           "required": [],
           "type": "object",
           "title": ""
-        },
-        "pe_colormap": {
-          "additionalProperties": false,
-          "properties": {
-            "no_data_value": {
-              "default": null,
-              "description": "A value marking rows with no data, e.g. the classification's no-data label. It is left out of the colour ramp and gets the no-data colour.",
-              "ecoscope:advanced": true,
-              "title": "No Data Value",
-              "type": "string"
-            },
-            "no_data_color": {
-              "default": null,
-              "description": "Hex colour for the no-data value, e.g. '#bdbdbd'. Leave empty for transparent.",
-              "ecoscope:advanced": true,
-              "title": "No Data Color",
-              "type": "string"
-            }
-          },
-          "required": [],
-          "type": "object",
-          "title": "Patrol Events Colormap"
         }
       }
-    },
-    "patrol_traj_cols_to_string": {
-      "additionalProperties": false,
-      "properties": {
-        "skip_missing": {
-          "default": false,
-          "description": "Skip listed columns that aren't in the table instead of failing.",
-          "title": "Skip Missing",
-          "type": "boolean"
-        }
-      },
-      "required": [],
-      "type": "object",
-      "title": "Cast Patrol Trajectory Columns"
-    },
-    "pe_cols_to_string": {
-      "additionalProperties": false,
-      "properties": {
-        "skip_missing": {
-          "default": false,
-          "description": "Skip listed columns that aren't in the table instead of failing.",
-          "title": "Skip Missing",
-          "type": "boolean"
-        }
-      },
-      "required": [],
-      "type": "object",
-      "title": "Cast Patrol Events Columns"
     },
     "base_map_defs": {
       "additionalProperties": false,
@@ -621,27 +549,6 @@
       "required": [],
       "title": "Map Base Layers"
     },
-    "Patrol Events and Trajectories Map": {
-      "type": "object",
-      "description": "Create a combined patrol trajectories and events map.",
-      "ecoscope:task_group": true,
-      "properties": {
-        "patrol_traj_rename_status": {
-          "additionalProperties": false,
-          "properties": {
-            "output_column_name": {
-              "default": null,
-              "description": "Write the mapped values to this column instead of replacing column_name.",
-              "title": "Output Column Name",
-              "type": "string"
-            }
-          },
-          "required": [],
-          "type": "object",
-          "title": "Rename patrol status values for display"
-        }
-      }
-    },
     "Patrol Events Bar Chart": {
       "type": "object",
       "description": "The bar chart shows how many events of different types occurred over time. Choose the time interval for the x-axis to control how event counts are summarized over time.",
@@ -660,16 +567,6 @@
               ],
               "title": "Time Interval",
               "type": "string"
-            },
-            "output_type": {
-              "default": "html",
-              "description": "Whether to return rendered HTML or a Plotly figure JSON spec.",
-              "enum": [
-                "html",
-                "json"
-              ],
-              "title": "Output Type",
-              "type": "string"
             }
           },
           "required": [
@@ -677,31 +574,6 @@
           ],
           "type": "object",
           "title": ""
-        }
-      }
-    },
-    "Patrol events pie chart": {
-      "type": "object",
-      "description": "Create the patrol events pie chart.",
-      "ecoscope:task_group": true,
-      "properties": {
-        "patrol_events_pie_chart": {
-          "additionalProperties": false,
-          "properties": {
-            "output_type": {
-              "default": "html",
-              "description": "Whether to return rendered HTML or a Plotly figure JSON spec.",
-              "enum": [
-                "html",
-                "json"
-              ],
-              "title": "Output Type",
-              "type": "string"
-            }
-          },
-          "required": [],
-          "type": "object",
-          "title": "Draw Pie Chart for Patrols Events"
         }
       }
     },
@@ -778,42 +650,6 @@
           "type": "object",
           "required": [],
           "title": ""
-        },
-        "percentile_col_to_string": {
-          "additionalProperties": false,
-          "properties": {
-            "skip_missing": {
-              "default": false,
-              "description": "Skip listed columns that aren't in the table instead of failing.",
-              "title": "Skip Missing",
-              "type": "boolean"
-            }
-          },
-          "required": [],
-          "type": "object",
-          "title": "Cast Percentile Column"
-        },
-        "td_colormap": {
-          "additionalProperties": false,
-          "properties": {
-            "no_data_value": {
-              "default": null,
-              "description": "A value marking rows with no data, e.g. the classification's no-data label. It is left out of the colour ramp and gets the no-data colour.",
-              "ecoscope:advanced": true,
-              "title": "No Data Value",
-              "type": "string"
-            },
-            "no_data_color": {
-              "default": null,
-              "description": "Hex colour for the no-data value, e.g. '#bdbdbd'. Leave empty for transparent.",
-              "ecoscope:advanced": true,
-              "title": "No Data Color",
-              "type": "string"
-            }
-          },
-          "required": [],
-          "type": "object",
-          "title": "Time Density Colormap"
         }
       }
     }
@@ -1144,67 +980,28 @@
       }
     },
     "Trajectory Segment Filter": {
-      "ui:order": [
-        "patrol_traj",
-        "traj_colormap"
-      ],
       "patrol_traj": {
         "ui:order": [
           "trajectory_segment_filter",
           "trajectory_segment_filter_overrides"
         ]
-      },
-      "traj_colormap": {
-        "ui:order": [
-          "no_data_value",
-          "no_data_color"
-        ]
       }
     },
     "Patrol Event Location Filter": {
-      "ui:order": [
-        "filter_patrol_events",
-        "pe_colormap"
-      ],
       "filter_patrol_events": {
         "ui:order": [
           "bounding_box",
           "filter_point_coords"
         ]
-      },
-      "pe_colormap": {
-        "ui:order": [
-          "no_data_value",
-          "no_data_color"
-        ]
-      }
-    },
-    "Patrol Events Bar Chart": {
-      "patrol_events_bar_chart": {
-        "ui:order": [
-          "time_interval",
-          "output_type"
-        ]
       }
     },
     "Time Density Map": {
-      "ui:order": [
-        "set_ltd_args",
-        "percentile_col_to_string",
-        "td_colormap"
-      ],
       "set_ltd_args": {
         "ui:order": [
           "opacity",
           "auto_scale_or_custom_cell_size",
           "crs",
           "percentiles"
-        ]
-      },
-      "td_colormap": {
-        "ui:order": [
-          "no_data_value",
-          "no_data_color"
         ]
       },
       "ltd_meshgrid": {
@@ -1243,12 +1040,8 @@
       "Trajectory Category",
       "Trajectory Segment Filter",
       "Patrol Event Location Filter",
-      "patrol_traj_cols_to_string",
-      "pe_cols_to_string",
       "base_map_defs",
-      "Patrol Events and Trajectories Map",
       "Patrol Events Bar Chart",
-      "Patrol events pie chart",
       "Time Density Map"
     ],
     "groupers": {
