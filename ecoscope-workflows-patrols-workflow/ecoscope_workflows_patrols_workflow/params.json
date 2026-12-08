@@ -237,6 +237,28 @@
       "type": "object",
       "title": ""
     },
+    "traj_colormap": {
+      "additionalProperties": false,
+      "properties": {
+        "no_data_value": {
+          "default": null,
+          "description": "A value marking rows with no data, e.g. the classification's no-data label. It is left out of the colour ramp and gets the no-data colour.",
+          "ecoscope:advanced": true,
+          "title": "No Data Value",
+          "type": "string"
+        },
+        "no_data_color": {
+          "default": null,
+          "description": "Hex colour for the no-data value, e.g. '#bdbdbd'. Leave empty for transparent.",
+          "ecoscope:advanced": true,
+          "title": "No Data Color",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Patrol Traj Colormap"
+    },
     "filter_patrol_events": {
       "additionalProperties": false,
       "properties": {
@@ -266,6 +288,56 @@
       "required": [],
       "type": "object",
       "title": ""
+    },
+    "pe_colormap": {
+      "additionalProperties": false,
+      "properties": {
+        "no_data_value": {
+          "default": null,
+          "description": "A value marking rows with no data, e.g. the classification's no-data label. It is left out of the colour ramp and gets the no-data colour.",
+          "ecoscope:advanced": true,
+          "title": "No Data Value",
+          "type": "string"
+        },
+        "no_data_color": {
+          "default": null,
+          "description": "Hex colour for the no-data value, e.g. '#bdbdbd'. Leave empty for transparent.",
+          "ecoscope:advanced": true,
+          "title": "No Data Color",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Patrol Events Colormap"
+    },
+    "patrol_traj_cols_to_string": {
+      "additionalProperties": false,
+      "properties": {
+        "skip_missing": {
+          "default": false,
+          "description": "Skip listed columns that aren't in the table instead of failing.",
+          "title": "Skip Missing",
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Cast Patrol Trajectory Columns"
+    },
+    "pe_cols_to_string": {
+      "additionalProperties": false,
+      "properties": {
+        "skip_missing": {
+          "default": false,
+          "description": "Skip listed columns that aren't in the table instead of failing.",
+          "title": "Skip Missing",
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Cast Patrol Events Columns"
     },
     "base_map_defs": {
       "additionalProperties": false,
@@ -460,6 +532,20 @@
       "required": [],
       "title": "Map Base Layers"
     },
+    "patrol_traj_rename_status": {
+      "additionalProperties": false,
+      "properties": {
+        "output_column_name": {
+          "default": null,
+          "description": "Write the mapped values to this column instead of replacing column_name.",
+          "title": "Output Column Name",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Rename patrol status values for display"
+    },
     "patrol_events_bar_chart": {
       "additionalProperties": false,
       "properties": {
@@ -473,6 +559,16 @@
           ],
           "title": "Time Interval",
           "type": "string"
+        },
+        "output_type": {
+          "default": "html",
+          "description": "Whether to return rendered HTML or a Plotly figure JSON spec.",
+          "enum": [
+            "html",
+            "json"
+          ],
+          "title": "Output Type",
+          "type": "string"
         }
       },
       "required": [
@@ -480,6 +576,24 @@
       ],
       "type": "object",
       "title": ""
+    },
+    "patrol_events_pie_chart": {
+      "additionalProperties": false,
+      "properties": {
+        "output_type": {
+          "default": "html",
+          "description": "Whether to return rendered HTML or a Plotly figure JSON spec.",
+          "enum": [
+            "html",
+            "json"
+          ],
+          "title": "Output Type",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Draw Pie Chart for Patrols Events"
     },
     "set_ltd_args": {
       "additionalProperties": false,
@@ -549,6 +663,42 @@
       "type": "object",
       "required": [],
       "title": ""
+    },
+    "percentile_col_to_string": {
+      "additionalProperties": false,
+      "properties": {
+        "skip_missing": {
+          "default": false,
+          "description": "Skip listed columns that aren't in the table instead of failing.",
+          "title": "Skip Missing",
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Cast Percentile Column"
+    },
+    "td_colormap": {
+      "additionalProperties": false,
+      "properties": {
+        "no_data_value": {
+          "default": null,
+          "description": "A value marking rows with no data, e.g. the classification's no-data label. It is left out of the colour ramp and gets the no-data colour.",
+          "ecoscope:advanced": true,
+          "title": "No Data Value",
+          "type": "string"
+        },
+        "no_data_color": {
+          "default": null,
+          "description": "Hex colour for the no-data value, e.g. '#bdbdbd'. Leave empty for transparent.",
+          "ecoscope:advanced": true,
+          "title": "No Data Color",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Time Density Colormap"
     }
   },
   "$defs": {
@@ -848,10 +998,28 @@
         "trajectory_segment_filter_overrides"
       ]
     },
+    "traj_colormap": {
+      "ui:order": [
+        "no_data_value",
+        "no_data_color"
+      ]
+    },
     "filter_patrol_events": {
       "ui:order": [
         "bounding_box",
         "filter_point_coords"
+      ]
+    },
+    "pe_colormap": {
+      "ui:order": [
+        "no_data_value",
+        "no_data_color"
+      ]
+    },
+    "patrol_events_bar_chart": {
+      "ui:order": [
+        "time_interval",
+        "output_type"
       ]
     },
     "set_ltd_args": {
@@ -862,6 +1030,12 @@
         "percentiles"
       ]
     },
+    "td_colormap": {
+      "ui:order": [
+        "no_data_value",
+        "no_data_color"
+      ]
+    },
     "ui:order": [
       "workflow_details",
       "er_client_name",
@@ -870,10 +1044,18 @@
       "groupers",
       "set_patrol_traj_color_column",
       "patrol_traj",
+      "traj_colormap",
       "filter_patrol_events",
+      "pe_colormap",
+      "patrol_traj_cols_to_string",
+      "pe_cols_to_string",
       "base_map_defs",
+      "patrol_traj_rename_status",
       "patrol_events_bar_chart",
-      "set_ltd_args"
+      "patrol_events_pie_chart",
+      "set_ltd_args",
+      "percentile_col_to_string",
+      "td_colormap"
     ]
   },
   "additionalProperties": false

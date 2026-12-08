@@ -139,11 +139,11 @@
                     "title": "Legend",
                     "values": [
                       {
-                        "color": "rgba(255, 150, 0, 1.0)",
+                        "color": "rgba(242, 59, 14, 1.0)",
                         "label": "23457"
                       },
                       {
-                        "color": "rgba(242, 59, 14, 1.0)",
+                        "color": "rgba(255, 150, 0, 1.0)",
                         "label": "23456"
                       }
                     ]
