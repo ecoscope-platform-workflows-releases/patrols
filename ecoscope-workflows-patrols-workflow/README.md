@@ -5,17 +5,17 @@
 
 ```yaml
 # fingerprint:
-artifacts_sha256_basic: 3f730ab6a469221e75270a62c7e576702a845f4dcba5e8de3b66b2c1d67ae26f
-artifacts_sha256_strict: 1f5e2aeea9e058c7a2c91b053cea0cd4eb8f5ef47dc0c24e89243baf11e31c4b
+artifacts_sha256_basic: bfb76958808ad90bc2f1f9177c6428328e1775588870362296c843f1dffd323f
+artifacts_sha256_strict: a670bf04258839c2952689dc6557ee21d7aec6a3a8a8d65e784d5bc5eea3492a
 installed_requirements:
 - channel: https://repo.prefix.dev/ecoscope-workflows/
   name: ecoscope-platform
-  version: {version: ==2.39.4}
+  version: {version: ==2.49.0}
 - channel: conda-forge
   name: pydeck
   version: {version: ==0.9.2}
 params_sha256: 00d775cae79cd9f8d5aa8a44ef703f5a90109d96fdc33e033b675f9f70f0a20f
-spec_sha256: 6fa63e7cfddd969a065ce28a86c1c2bd3f0d56050ca8c8d9e1a1bb29d7076fb8
+spec_sha256: 679fc2a2aeb4622a2385959293af681300e5a6a1c423a9bb3d832791dd34a056
 
 ```
 
