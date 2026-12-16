@@ -1,7 +1,7 @@
 id: patrols
 requirements:
   - name: ecoscope-platform
-    version: 2.39.4
+    version: 2.49.0
     channel: https://repo.prefix.dev/ecoscope-workflows/
   # ecoscope-platform already declares this exact pydeck dependency. it is
   # re-stated here as a workaround for a known issue. for further detail, see:
@@ -326,6 +326,8 @@ workflow:
             - '#E76826'
           input_column_name: ${{ workflow.set_patrol_traj_color_column.return }}
           output_column_name: patrol_traj_colormap
+          no_data_color: null
+          no_data_value: null
   - title: Patrol Event Location Filter
     type: task-group
     description: Filter events based on their location.
@@ -369,6 +371,8 @@ workflow:
           input_column_name: event_type
           colormap: tab20b
           output_column_name: event_type_colormap
+          no_data_color: null
+          no_data_value: null
   # The two list columns (patrol_member_names, patrol_asset_names) are never
   # cast: explode_for_groupers needs real lists.
   - name: Cast Patrol Trajectory Columns
@@ -380,6 +384,7 @@ workflow:
         - patrol_serial_number
         - patrol_type
         - patrol_team_name
+      skip_missing: false
   - name: Cast Patrol Events Columns
     id: pe_cols_to_string
     task: convert_column_values_to_string
@@ -389,6 +394,7 @@ workflow:
         - patrol_serial_number
         - patrol_type
         - patrol_team_name
+      skip_missing: false
   # Member / Asset groupers: one row per list element (full credit per member
   # or asset); no-op for other groupers. Runs after the index passes,
   # immediately before split_groups.
@@ -459,6 +465,19 @@ workflow:
         mapvalues:
           argnames: df
           argvalues: ${{ workflow.split_pe_groups.return }}
+      - name: Gate patrol events for the map
+        id: pe_for_map
+        task: maybe_skip_df
+        skipif:
+          conditions:
+            - any_is_empty_df
+            - any_dependency_skipped
+            - all_geometry_are_none
+        partial:
+          skip: false
+        mapvalues:
+          argnames: df
+          argvalues: ${{ workflow.pe_rename_display_columns.return }}
       - name: Persist patrol events to parquet
         id: persist_events_parquet
         task: persist_geoarrow_for_pydeck
@@ -472,17 +491,16 @@ workflow:
           filename: null
         mapvalues:
           argnames: gdf
-          argvalues: ${{ workflow.pe_rename_display_columns.return }}
+          argvalues: ${{ workflow.pe_for_map.return }}
       - name: Combine patrol events gdf and data url
         id: combine_events_gdf_and_url
+        task: groupbykey_passthrough_skip
         skipif:
           conditions:
-            - any_keyed_iterables_are_skips
-          unpack_depth: 1
-        task: groupbykey
+            - never
         partial:
           iterables:
-            - ${{ workflow.pe_rename_display_columns.return }}
+            - ${{ workflow.pe_for_map.return }}
             - ${{ workflow.persist_events_parquet.return }}
       - name: Create map layers for each Patrols Events group
         id: patrol_events_map_layers
@@ -548,9 +566,23 @@ workflow:
             cancelled: Cancelled
           missing_values: remove
           replacement: null
+          output_column_name: null
         mapvalues:
           argnames: df
           argvalues: ${{ workflow.patrol_traj_rename_columns.return }}
+      - name: Gate patrol traj for the map
+        id: patrol_traj_for_map
+        task: maybe_skip_df
+        skipif:
+          conditions:
+            - any_is_empty_df
+            - any_dependency_skipped
+            - all_geometry_are_none
+        partial:
+          skip: false
+        mapvalues:
+          argnames: df
+          argvalues: ${{ workflow.patrol_traj_rename_status.return }}
       - name: Persist patrol traj to parquet
         id: persist_traj_parquet
         task: persist_geoarrow_for_pydeck
@@ -564,17 +596,16 @@ workflow:
           filename: null
         mapvalues:
           argnames: gdf
-          argvalues: ${{ workflow.patrol_traj_rename_status.return }}
+          argvalues: ${{ workflow.patrol_traj_for_map.return }}
       - name: Combine patrol traj gdf and data url
         id: combine_traj_gdf_and_url
+        task: groupbykey_passthrough_skip
         skipif:
           conditions:
-            - any_keyed_iterables_are_skips
-          unpack_depth: 1
-        task: groupbykey
+            - never
         partial:
           iterables:
-            - ${{ workflow.patrol_traj_rename_status.return }}
+            - ${{ workflow.patrol_traj_for_map.return }}
             - ${{ workflow.persist_traj_parquet.return }}
       - name: Create map layer for each Patrol Trajectories group
         id: patrol_traj_map_layers
@@ -608,11 +639,10 @@ workflow:
           argvalues: ${{ workflow.combine_traj_gdf_and_url.return }}
       - name: Combine Trajectories and Patrol Events layers
         id: combined_traj_and_pe_map_layers
+        task: groupbykey_passthrough_skip
         skipif:
           conditions:
-            - all_keyed_iterables_are_skips
-          unpack_depth: 1
-        task: groupbykey
+            - never
         partial:
           iterables:
             - ${{ workflow.patrol_traj_map_layers.return }}
@@ -849,6 +879,7 @@ workflow:
             xaxis:
               title: "Time"
           widget_id: ${{ workflow.set_bar_chart_title.return }}
+          output_type: "html"
         mapvalues:
           argnames: dataframe
           argvalues: ${{ workflow.split_pe_groups.return }}
@@ -894,6 +925,7 @@ workflow:
           color_column: event_type_colormap
           layout_style: null
           widget_id: ${{ workflow.set_pie_chart_title.return }}
+          output_type: "html"
         mapvalues:
           argnames: dataframe
           argvalues: ${{ workflow.split_pe_groups.return }}
@@ -983,6 +1015,7 @@ workflow:
         partial:
           columns:
             - percentile
+          skip_missing: false
         mapvalues:
           argnames: df
           argvalues: ${{ workflow.sort_percentile_values.return }}
@@ -993,6 +1026,8 @@ workflow:
           input_column_name: percentile
           colormap: RdYlGn
           output_column_name: percentile_colormap
+          no_data_color: null
+          no_data_value: null
         mapvalues:
           argnames: df
           argvalues: ${{ workflow.percentile_col_to_string.return }}
@@ -1031,6 +1066,19 @@ workflow:
         mapvalues:
           argnames: df
           argvalues: ${{ workflow.patrol_td_rename_columns.return }}
+      - name: Gate patrol td for the map
+        id: td_for_map
+        task: maybe_skip_df
+        skipif:
+          conditions:
+            - any_is_empty_df
+            - any_dependency_skipped
+            - all_geometry_are_none
+        partial:
+          skip: false
+        mapvalues:
+          argnames: df
+          argvalues: ${{ workflow.td_crs.return }}
       - name: Persist patrol td to parquet
         id: persist_td_parquet
         task: persist_geoarrow_for_pydeck
@@ -1044,17 +1092,16 @@ workflow:
           filename: null
         mapvalues:
           argnames: gdf
-          argvalues: ${{ workflow.td_crs.return }}
+          argvalues: ${{ workflow.td_for_map.return }}
       - name: Combine patrol td gdf and data url
         id: combine_td_gdf_and_url
+        task: groupbykey_passthrough_skip
         skipif:
           conditions:
-            - any_keyed_iterables_are_skips
-          unpack_depth: 1
-        task: groupbykey
+            - never
         partial:
           iterables:
-            - ${{ workflow.td_crs.return }}
+            - ${{ workflow.td_for_map.return }}
             - ${{ workflow.persist_td_parquet.return }}
       - name: Create map layer from Time Density
         id: td_map_layer
